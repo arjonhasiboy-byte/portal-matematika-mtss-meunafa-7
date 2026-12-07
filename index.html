@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GURU PINTAR AI - MTsS Meunafa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--primary:#2563eb;--navy:#172554;--cyan:#06b6d4;--bg:#f8fafc}
+*{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#0f172a}
+.sidebar{width:258px;background:#fff;border-right:1px solid #e2e8f0;position:fixed;inset:0 auto 0 0;z-index:30;display:flex;flex-direction:column}
+.main{margin-left:258px;min-height:100vh}.nav-btn{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#64748b;font-size:13px;font-weight:600;width:100%;text-align:left}
+.nav-btn:hover,.nav-btn.active{background:#eff6ff;color:#1d4ed8}.card{background:white;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.field{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px 13px;background:#fff;outline:none;font-size:13px}
+.field:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #dbeafe}.label{font-size:12px;font-weight:700;color:#334155;margin-bottom:7px;display:block}
+.btn{border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:#2563eb;color:white}.btn-primary:hover{background:#1d4ed8}.btn-light{background:#eff6ff;color:#1d4ed8}.btn-outline{border:1px solid #cbd5e1;background:white;color:#334155}
+.chip{border:1px solid #cbd5e1;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;color:#475569;background:white;cursor:pointer}
+.chip.selected{background:#172554;border-color:#172554;color:white}.page{display:none}.page.active{display:block}
+.toast{position:fixed;right:18px;bottom:18px;z-index:100;background:#0f172a;color:white;padding:13px 17px;border-radius:12px;font-size:13px;box-shadow:0 10px 30px #0f172a33;max-width:calc(100% - 36px)}
+.prose-output{white-space:pre-wrap;line-height:1.75;font-size:13px;color:#334155;min-height:250px}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobilebar{display:flex!important}}
+.mobilebar{display:none}
+</style>
+</head>
+<body>
+<div id="loginView" class="min-h-screen flex items-center justify-center p-5">
+  <div class="w-full max-w-md card p-7">
+    <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl mb-5">✦</div>
+    <div class="text-2xl font-extrabold text-slate-900">GURU PINTAR AI</div>
+    <div class="text-sm text-slate-500 mt-1 mb-7">Portal administrasi pembelajaran · MTsS Meunafa</div>
+    <form id="loginForm" class="space-y-4">
+      <div><label class="label">Nama pengguna</label><input id="username" class="field" autocomplete="username" required value="admin"></div>
+      <div><label class="label">Kata sandi</label><input id="password" type="password" class="field" autocomplete="current-password" required placeholder="Masukkan kata sandi"></div>
+      <button class="btn btn-primary w-full" type="submit">Masuk ke Aplikasi</button>
+    </form>
+    <p class="text-xs text-slate-400 mt-5">Akses awal: admin / admin12345. Segera ubah kata sandi setelah masuk.</p>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <aside id="sidebar" class="sidebar p-4">
+    <div class="flex items-center gap-3 px-2 py-3 mb-5">
+      <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl">✦</div>
+      <div><div class="font-extrabold text-sm">GURU PINTAR AI</div><div class="text-xs text-slate-400">MTsS Meunafa</div></div>
+      <button class="ml-auto lg:hidden text-slate-500" onclick="toggleSidebar()">✕</button>
+    </div>
+    <div class="text-[10px] font-extrabold tracking-widest text-slate-400 px-3 mb-2">MENU UTAMA</div>
+    <nav class="space-y-1">
+      <button class="nav-btn active" data-page="dashboard" onclick="navigateTo('dashboard',this)">▦ Dashboard</button>
+      <button class="nav-btn" data-page="generator" onclick="navigateTo('generator',this)">✧ Generator Dokumen AI</button>
+      <button class="nav-btn" data-page="journal" onclick="navigateTo('journal',this)">▤ Jurnal Mengajar</button>
+      <button class="nav-btn" data-page="attendance" onclick="navigateTo('attendance',this)">☷ Absensi Siswa</button>
+      <button class="nav-btn" data-page="library" onclick="navigateTo('library',this)">▣ Bank Dokumen</button>
+      <button class="nav-btn" data-page="settings" onclick="navigateTo('settings',this)">⚙ Pengaturan</button>
+    </nav>
+    <div class="mt-auto border-t border-slate-100 pt-4">
+      <div class="px-3 mb-3"><div id="sideUser" class="text-sm font-bold">Pengguna</div><div id="sideRole" class="text-xs text-slate-400">Guru</div></div>
+      <button class="nav-btn" onclick="doLogout()">⇥ Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobilebar bg-white border-b border-slate-200 px-4 py-3 items-center gap-3 sticky top-0 z-20">
+      <button onclick="toggleSidebar()" class="text-xl">☰</button><div class="font-extrabold text-sm">GURU PINTAR AI</div>
+    </div>
+    <header class="hidden md:flex bg-white border-b border-slate-200 px-8 py-4 items-center justify-between">
+      <div><div class="text-xs text-slate-400">Portal Guru / MTsS Meunafa</div><div id="pageTitle" class="font-extrabold text-lg mt-1">Dashboard</div></div>
+      <div class="text-right"><div id="headerUser" class="text-sm font-bold">Pengguna</div><div class="text-xs text-slate-400">Ruang kerja guru</div></div>
+    </header>
+    <div class="p-4 md:p-8 max-w-7xl mx-auto">
+      <section id="page-dashboard" class="page active">
+        <div class="rounded-2xl p-6 md:p-8 text-white mb-6" style="background:linear-gradient(115deg,#172554,#2563eb)">
+          <div class="text-blue-200 text-xs font-bold tracking-wider">ASISTEN DIGITAL PENDIDIK</div>
+          <h1 class="text-2xl md:text-3xl font-extrabold mt-2">Selamat datang, <span id="welcomeName">Guru</span>!</h1>
+          <p class="text-blue-100 text-sm mt-2 max-w-xl">Susun perangkat pembelajaran dan administrasi mengajar dengan alur kerja yang lebih praktis.</p>
+          <button onclick="navigateTo('generator')" class="btn bg-white text-blue-700 mt-5">✧ Buat Dokumen AI</button>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+          <div class="card p-5"><div class="text-xs text-slate-500">Dokumen dibuat</div><div id="statDocs" class="text-3xl font-extrabold mt-2">0</div><div class="text-xs text-slate-400 mt-1">Riwayat generator</div></div>
+          <div class="card p-5"><div class="text-xs text-slate-500">Jurnal mengajar</div><div id="statJournal" class="text-3xl font-extrabold mt-2">0</div><div class="text-xs text-slate-400 mt-1">Catatan pembelajaran</div></div>
+          <div class="card p-5"><div class="text-xs text-slate-500">Dokumen tersimpan</div><div id="statLibrary" class="text-3xl font-extrabold mt-2">0</div><div class="text-xs text-slate-400 mt-1">Arsip pribadi</div></div>
+        </div>
+        <div class="card p-5"><div class="font-extrabold mb-4">Mulai dari kebutuhan Anda</div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button class="btn btn-light justify-start" onclick="startGenerator('Modul Ajar')">＋ Modul Ajar</button>
+          <button class="btn btn-light justify-start" onclick="startGenerator('RPP')">＋ RPP</button>
+          <button class="btn btn-light justify-start" onclick="startGenerator('LKPD')">＋ LKPD</button>
+          <button class="btn btn-light justify-start" onclick="startGenerator('Asesmen')">＋ Asesmen</button>
+        </div></div>
+      </section>
+
+      <section id="page-generator" class="page">
+        <div class="mb-5"><div class="text-xl font-extrabold">Generator Dokumen AI</div><p class="text-sm text-slate-500 mt-1">Isi formulir seperti memilih komponen pembelajaran. AI akan menyusun draf untuk ditinjau.</p></div>
+        <div class="grid lg:grid-cols-5 gap-5">
+          <div class="lg:col-span-3 card p-5 md:p-6">
+            <form id="generatorForm" class="space-y-5">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="label">Jenis Dokumen</label><select id="jenis" class="field"><option>Modul Ajar</option><option>RPP</option><option>LKPD</option><option>Asesmen</option><option>Bahan Ajar</option><option>Jurnal Refleksi</option><option>Program Semester</option><option>Program Tahunan</option></select></div>
+                <div><label class="label">Nama Guru</label><input id="namaGuru" class="field" value="Arjon Hasiboy, S.Pd."></div>
+                <div><label class="label">Mata Pelajaran</label><select id="mapel" class="field"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>IPA</option><option>IPS</option><option>Pendidikan Pancasila</option><option>Bahasa Arab</option><option>PJOK</option><option>Lainnya</option></select></div>
+                <div><label class="label">Kelas</label><select id="kelas" class="field"><option>VII</option><option>VIII</option><option selected>IX</option></select></div>
+                <div><label class="label">Semester</label><select id="semester" class="field"><option>Ganjil</option><option>Genap</option></select></div>
+                <div><label class="label">Tahun Pelajaran</label><input id="tahunAjaran" class="field" value="2026/2027"></div>
+              </div>
+              <div><label class="label">Judul Dokumen</label><input id="judul" class="field" placeholder="Contoh: Modul Ajar Bangun Ruang Sisi Lengkung"></div>
+              <div><label class="label">Materi / Topik Pembelajaran</label><input id="materi" class="field" placeholder="Masukkan materi pembelajaran" required></div>
+              <div><label class="label">Tujuan Pembelajaran</label><textarea id="tujuan" class="field" rows="3" placeholder="Tuliskan tujuan pembelajaran yang ingin dicapai"></textarea></div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="label">Alokasi Waktu</label><select id="alokasi" class="field"><option>2 x Pertemuan (4 JP)</option><option>1 x Pertemuan (2 JP)</option><option>3 x Pertemuan (6 JP)</option><option>4 x Pertemuan (8 JP)</option><option>Sesuaikan sendiri</option></select></div>
+                <div><label class="label">Model Pembelajaran</label><select id="model" class="field"><option>Cooperative Learning</option><option>Problem Based Learning</option><option>Project Based Learning</option><option>Discovery Learning</option><option>Inquiry Learning</option><option>Direct Instruction</option></select></div>
+                <div><label class="label">Metode Pembelajaran</label><select id="metode" class="field"><option>Diskusi, tanya jawab, presentasi</option><option>Demonstrasi dan praktik</option><option>Eksperimen dan diskusi</option><option>Problem solving</option><option>Proyek kolaboratif</option></select></div>
+                <div><label class="label">Tingkat Berpikir</label><select id="hots" class="field"><option>LOTS</option><option>MOTS</option><option selected>HOTS</option><option>Campuran LOTS, MOTS, HOTS</option></select></div>
+              </div>
+              <div><label class="label">Jenis Penilaian</label><div class="flex flex-wrap gap-2">
+                <label class="chip"><input type="checkbox" name="penilaian" value="Sikap" checked> Sikap</label>
+                <label class="chip"><input type="checkbox" name="penilaian" value="Pengetahuan" checked> Pengetahuan</label>
+                <label class="chip"><input type="checkbox" name="penilaian" value="Keterampilan"> Keterampilan</label>
+              </div></div>
+              <div><label class="label">Sarana & Prasarana Tersedia</label><div class="flex flex-wrap gap-2">
+                <label class="chip"><input type="checkbox" name="sarana" value="Proyektor/LCD"> Proyektor/LCD</label>
+                <label class="chip"><input type="checkbox" name="sarana" value="Internet/Wifi"> Internet/Wifi</label>
+                <label class="chip"><input type="checkbox" name="sarana" value="Buku Paket" checked> Buku Paket</label>
+                <label class="chip"><input type="checkbox" name="sarana" value="Laptop/Komputer"> Laptop/Komputer</label>
+                <label class="chip"><input type="checkbox" name="sarana" value="Alat Peraga"> Alat Peraga</label>
+                <label class="chip"><input type="checkbox" name="sarana" value="Papan Tulis"> Papan Tulis</label>
+              </div></div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="label">Gaya Bahasa</label><select id="gaya" class="field"><option>Formal akademik dan sistematis</option><option>Praktis, jelas, dan mudah dipahami</option><option>Ringkas dan langsung digunakan</option></select></div>
+                <div><label class="label">Kedalaman Materi</label><select id="kedalaman" class="field"><option>Standar</option><option>Mendalam</option><option>Ringkas</option></select></div>
+              </div>
+              <div><label class="label">Catatan / Instruksi Tambahan</label><textarea id="catatan" class="field" rows="3" placeholder="Kebutuhan khusus, konteks kelas, atau ketentuan lain"></textarea></div>
+              <button id="generateBtn" type="submit" class="btn btn-primary w-full">✧ Generate Dokumen dengan AI</button>
+            </form>
+          </div>
+          <div class="lg:col-span-2 space-y-4">
+            <div class="card p-5"><div class="font-extrabold">Petunjuk pengisian</div><ol class="text-xs text-slate-500 list-decimal pl-4 mt-3 space-y-2"><li>Pilih jenis dokumen yang dibutuhkan.</li><li>Lengkapi identitas, materi, dan tujuan pembelajaran.</li><li>Tentukan model, penilaian, serta fasilitas.</li><li>Klik Generate dan tunggu hasil AI.</li><li>Periksa, koreksi, lalu simpan atau ekspor.</li></ol></div>
+            <div class="card p-5"><div class="font-extrabold mb-2">Pemeriksaan guru</div><p class="text-xs text-slate-500">Hasil AI adalah draf awal. Guru wajib memeriksa kesesuaian tujuan, materi, alokasi waktu, karakteristik siswa, dan kebijakan madrasah sebelum digunakan.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-result" class="page">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><div class="text-xl font-extrabold">Pratinjau Dokumen</div><p class="text-sm text-slate-500">Edit isi dokumen sebelum disimpan atau diekspor.</p></div><button class="btn btn-outline" onclick="navigateTo('generator')">← Kembali ke Formulir</button></div>
+        <div class="card p-5 space-y-4">
+          <div><label class="label">Judul Dokumen</label><input id="resultTitle" class="field"></div>
+          <div><label class="label">Isi Dokumen</label><textarea id="resultContent" class="field min-h-[440px] leading-7 text-sm" rows="20"></textarea></div>
+          <div class="flex flex-wrap gap-2"><button class="btn btn-primary" onclick="saveCurrentDocument()">Simpan ke Bank Dokumen</button><button class="btn btn-outline" onclick="exportCurrent('docx')">Ekspor Word</button><button class="btn btn-outline" onclick="exportCurrent('pdf')">Ekspor PDF</button></div>
+        </div>
+      </section>
+
+      <section id="page-journal" class="page">
+        <div class="text-xl font-extrabold mb-1">Jurnal Mengajar</div><p class="text-sm text-slate-500 mb-5">Catat pelaksanaan kegiatan pembelajaran.</p>
+        <form id="journalForm" class="card p-5 grid md:grid-cols-2 gap-4">
+          <div><label class="label">Tanggal</label><input id="jTanggal" type="date" class="field" required></div>
+          <div><label class="label">Kelas</label><select id="jKelas" class="field"><option>VII</option><option>VIII</option><option>IX</option></select></div>
+          <div><label class="label">Mata Pelajaran</label><input id="jMapel" class="field" value="Matematika" required></div>
+          <div><label class="label">Materi</label><input id="jMateri" class="field" required></div>
+          <div class="md:col-span-2"><label class="label">Kegiatan Pembelajaran</label><textarea id="jKegiatan" class="field" rows="3"></textarea></div>
+          <div class="md:col-span-2"><label class="label">Refleksi</label><textarea id="jRefleksi" class="field" rows="3"></textarea></div>
+          <div class="md:col-span-2"><button class="btn btn-primary">Simpan Jurnal</button></div>
+        </form>
+      </section>
+
+      <section id="page-attendance" class="page">
+        <div class="text-xl font-extrabold mb-1">Absensi Siswa</div><p class="text-sm text-slate-500 mb-5">Masukkan daftar siswa dan status kehadirannya. Satu baris untuk setiap siswa.</p>
+        <div class="card p-5 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4"><div><label class="label">Tanggal</label><input id="aTanggal" type="date" class="field"></div><div><label class="label">Kelas</label><select id="aKelas" class="field"><option>VII</option><option>VIII</option><option>IX</option></select></div></div>
+          <div><label class="label">Daftar siswa (satu nama per baris)</label><textarea id="aNames" class="field" rows="8" placeholder="Ahmad&#10;Siti&#10;Budi"></textarea></div>
+          <button class="btn btn-primary" onclick="submitAttendance()">Simpan Absensi</button>
+        </div>
+      </section>
+
+      <section id="page-library" class="page">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><div class="text-xl font-extrabold">Bank Dokumen</div><p class="text-sm text-slate-500">Arsip dokumen yang pernah disimpan.</p></div><button class="btn btn-primary" onclick="navigateTo('generator')">＋ Buat Dokumen</button></div>
+        <div class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-xs"><tr><th class="p-4 text-left">Judul</th><th class="p-4 text-left">Jenis</th><th class="p-4 text-left">Kelas</th><th class="p-4 text-left">Tanggal</th></tr></thead><tbody id="libraryRows"><tr><td colspan="4" class="p-5 text-center text-slate-400">Belum ada dokumen.</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="text-xl font-extrabold mb-1">Pengaturan Akun</div><p class="text-sm text-slate-500 mb-5">Ubah kata sandi akun Anda.</p>
+        <form id="passwordForm" class="card p-5 max-w-xl space-y-4"><div><label class="label">Kata sandi lama</label><input id="oldPass" type="password" class="field" required></div><div><label class="label">Kata sandi baru</label><input id="newPass" type="password" class="field" minlength="8" required></div><button class="btn btn-primary">Ubah Kata Sandi</button></form>
+        <div class="card p-5 max-w-xl mt-4"><div class="font-bold">Konfigurasi AI</div><p class="text-xs text-slate-500 mt-2">API key dan model AI dikelola administrator melalui Project Settings → Script Properties di Apps Script. Jangan menaruh API key pada halaman ini.</p></div>
+      </section>
+      <footer class="text-center text-xs text-slate-400 py-8">Generated by Doople Apps Script | By @doople</footer>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script>
+'use strict';
+window.appState = {token:null,user:null,data:{},currentDocument:null};
+window.isGAS = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
+
+function toast(message){var el=document.getElementById('toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(function(){el.classList.add('hidden');},3500);}
+function callServer(name,args,onSuccess){
+  if(!window.isGAS){toast('Buka aplikasi melalui URL Web App Google Apps Script.');return;}
+  var runner=google.script.run.withSuccessHandler(function(res){if(!res||!res.success){toast(res&&res.message?res.message:'Terjadi kesalahan.');return;}if(onSuccess)onSuccess(res);})
+    .withFailureHandler(function(err){toast(err&&err.message?err.message:'Koneksi server gagal.');});
+  runner[name].apply(runner,args);
+}
+window.navigateTo=function(page,button){
+  document.querySelectorAll('.page').forEach(function(el){el.classList.remove('active');});
+  var target=document.getElementById('page-'+page);if(target)target.classList.add('active');
+  document.querySelectorAll('.nav-btn[data-page]').forEach(function(el){el.classList.toggle('active',el.dataset.page===page);});
+  var titles={dashboard:'Dashboard',generator:'Generator Dokumen AI',result:'Pratinjau Dokumen',journal:'Jurnal Mengajar',attendance:'Absensi Siswa',library:'Bank Dokumen',settings:'Pengaturan'};
+  document.getElementById('pageTitle').textContent=titles[page]||'GURU PINTAR AI';
+  document.getElementById('sidebar').classList.remove('open');
+  if(page==='library')loadLibrary();
+};
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function showApp(user){
+  document.getElementById('loginView').classList.add('hidden');document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('sideUser').textContent=user.nama;document.getElementById('sideRole').textContent=user.role;
+  document.getElementById('headerUser').textContent=user.nama;document.getElementById('welcomeName').textContent=user.nama;
+  callServer('getInitialData',[appState.token],function(res){appState.data=res.data||{};document.getElementById('statDocs').textContent=res.data.stats.dokumen;document.getElementById('statJournal').textContent=res.data.stats.jurnal;document.getElementById('statLibrary').textContent=res.data.stats.arsip;});
+}
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();var u=document.getElementById('username').value;var p=document.getElementById('password').value;
+  callServer('login',[u,p],function(res){appState.token=res.token;appState.user=res.user;showApp(res.user);toast('Selamat datang di GURU PINTAR AI.');});
+});
+window.doLogout=function(){callServer('logout',[appState.token],function(){appState={token:null,user:null,data:{},currentDocument:null};document.getElementById('appView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');});};
+window.startGenerator=function(type){document.getElementById('jenis').value=type;navigateTo('generator');};
+function selectedValues(name){return Array.from(document.querySelectorAll('input[name="'+name+'"]:checked')).map(function(x){return x.value;});}
+document.getElementById('generatorForm').addEventListener('submit',function(e){
+  e.preventDefault();var btn=document.getElementById('generateBtn');btn.disabled=true;btn.textContent='Memproses AI...';
+  var p={};['jenis','namaGuru','mapel','kelas','semester','tahunAjaran','judul','materi','tujuan','alokasi','model','metode','hots','gaya','kedalaman','catatan'].forEach(function(id){p[id]=document.getElementById(id).value;});
+  p.penilaian=selectedValues('penilaian');p.sarana=selectedValues('sarana');
+  callServer('generateDocument',[appState.token,p],function(res){
+    appState.currentDocument=res.document;document.getElementById('resultTitle').value=res.document.judul;document.getElementById('resultContent').value=res.document.hasil;
+    btn.disabled=false;btn.textContent='✧ Generate Dokumen dengan AI';navigateTo('result');toast('Draf berhasil dibuat. Periksa sebelum digunakan.');
+  });
+  setTimeout(function(){btn.disabled=false;btn.textContent='✧ Generate Dokumen dengan AI';},120000);
+});
+window.saveCurrentDocument=function(){
+  var d=appState.currentDocument;if(!d){toast('Tidak ada dokumen aktif.');return;}
+  var p={id:d.id,jenis:d.jenis,judul:document.getElementById('resultTitle').value,konten:document.getElementById('resultContent').value,mapel:d.mapel,kelas:d.kelas,materi:d.materi};
+  callServer('saveDocument',[appState.token,p],function(res){toast(res.message);});
+};
+window.exportCurrent=function(format){
+  var title=document.getElementById('resultTitle').value;var content=document.getElementById('resultContent').value;
+  toast('Menyiapkan file '+format.toUpperCase()+'...');
+  callServer('exportDocument',[appState.token,{judul:title,konten:content,format:format}],function(res){toast('File siap: '+res.name);window.open(res.url,'_blank');});
+};
+document.getElementById('journalForm').addEventListener('submit',function(e){
+  e.preventDefault();var p={tanggal:jTanggal.value,kelas:jKelas.value,mapel:jMapel.value,materi:jMateri.value,kegiatan:jKegiatan.value,refleksi:jRefleksi.value};
+  callServer('saveJournal',[appState.token,p],function(res){toast(res.message);e.target.reset();});
+});
+window.submitAttendance=function(){
+  var names=document.getElementById('aNames').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!names.length){toast('Masukkan minimal satu nama siswa.');return;}
+  var p={tanggal:document.getElementById('aTanggal').value,kelas:document.getElementById('aKelas').value,rows:names.map(function(n){return {namaSiswa:n,status:'Hadir'};})};
+  callServer('saveAttendance',[appState.token,p],function(res){toast(res.message);document.getElementById('aNames').value='';});
+};
+window.loadLibrary=function(){
+  callServer('getMyDocuments',[appState.token],function(res){
+    var tbody=document.getElementById('libraryRows');
+    if(!res.documents.length){tbody.innerHTML='<tr><td colspan="4" class="p-5 text-center text-slate-400">Belum ada dokumen.</td></tr>';return;}
+    tbody.innerHTML=res.documents.map(function(d){return '<tr class="border-t border-slate-100"><td class="p-4 font-semibold">'+escapeHtml(d.judul)+'</td><td class="p-4">'+escapeHtml(d.jenis)+'</td><td class="p-4">'+escapeHtml(d.kelas)+'</td><td class="p-4 text-slate-500">'+escapeHtml(d.createdAt)+'</td></tr>';}).join('');
+  });
+};
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+document.getElementById('passwordForm').addEventListener('submit',function(e){
+  e.preventDefault();callServer('changePassword',[appState.token,oldPass.value,newPass.value],function(res){toast(res.message);e.target.reset();});
+});
+(function(){var today=new Date().toISOString().slice(0,10);document.getElementById('jTanggal').value=today;document.getElementById('aTanggal').value=today;})();
+</script>
+</body>
+</html>
